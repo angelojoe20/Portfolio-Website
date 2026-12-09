@@ -89,7 +89,128 @@ const url = process.argv[2] || pathToFileURL(path.resolve("index.html")).href;
     assert.equal(await page.locator("#mediaDialog").isVisible(), false);
     assert.equal(await diskarte.evaluate(el=>el===document.activeElement), true);
     const hikes = await page.locator(".hike-top h3").allTextContents();
-    assert.deepEqual(hikes, ["Kayapa Quadpeak","Mt. Tenglawan","Aritao Quadpeak","Mt. Ulap","Panimahawa Ridge","Mt. Mariglem","Mt. Daraitan","Mt. Pamitinan"]);
+    const expectedHikes = [
+  [
+    "Mt. Tenglawan",
+    "2025-12-29",
+    "Bakun, Benguet",
+    "Hard · 5–6/9",
+    "Major Hike",
+    1,
+    "DU5cY1Hk5PX"
+  ],
+  [
+    "Mt. Ulap",
+    "2026-02-01",
+    "Itogon, Benguet",
+    "3/9",
+    "Minor Hike",
+    1,
+    "DVJNO4Ak2f-"
+  ],
+  [
+    "Panimahawa Ridge",
+    "2026-03-01",
+    "Impasug-ong, Bukidnon",
+    "3/9",
+    "Minor Hike",
+    1,
+    "DVWAtUxk4iQ"
+  ],
+  [
+    "Mt. Daraitan",
+    "2026-03-15",
+    "Tanay, Rizal",
+    "Hard · 4/9",
+    "Minor Hike",
+    1,
+    "DV88E5WE8Kt"
+  ],
+  [
+    "Aritao Quad Peak",
+    "2026-05-17",
+    "Aritao, Nueva Vizcaya",
+    "6/9",
+    "Major Hike",
+    4,
+    "DYeeUIGEzYv"
+  ],
+  [
+    "Mt. Mariglem",
+    "2026-06-07",
+    "Cabangan, Zambales",
+    "3/9",
+    "Minor Hike",
+    1,
+    "DZSekVREyVM"
+  ],
+  [
+    "Mt. Pamitinan",
+    "2026-06-12",
+    "Montalban, Rizal",
+    "3/9",
+    "Minor Hike",
+    1,
+    "DZl9DpFk8jN"
+  ],
+  [
+    "Alang-Salacsac Quad Peak",
+    "2026-06-28",
+    "Kayapa, Nueva Vizcaya",
+    "Easy · 3–4/9",
+    "Minor Hike",
+    4,
+    "DaP4ZnNky9K"
+  ],
+  [
+    "Mt. Balakbak",
+    "2026-08-21",
+    "Montalban, Rizal",
+    "2–3/9",
+    "Minor Hike",
+    1,
+    "DcdoL1WE0if"
+  ],
+  [
+    "Mt. Sembrano",
+    "2026-10-24",
+    "Pililla, Rizal",
+    "3/9",
+    "Minor Hike",
+    1,
+    "De_EkiOk-s0"
+  ],
+  [
+    "Mt. Kabunian",
+    "2026-11-16",
+    "Bakun, Benguet",
+    "5–6/9",
+    "Major Hike",
+    1,
+    "DfzIi0gn9np"
+  ],
+  [
+    "Nasugbu Trilogy",
+    "2026-11-30",
+    "Nasugbu, Batangas",
+    "3–4/9",
+    "Minor Hike",
+    3,
+    "DgZ3K9Zk3HQ"
+  ]
+];
+    assert.deepEqual(hikes, expectedHikes.map(hike => hike[0]));
+    assert.equal(await page.locator("#hikeCount").innerText(), "20");
+    assert.equal(await page.locator("#latestHike").innerText(), "Nov 30, 2026");
+    for (const [name, date, location, difficulty, classification, peaks, post] of expectedHikes) {
+      const card = page.locator(".hike-card").filter({has:page.getByRole("heading",{name,exact:true})});
+      assert.equal(await card.getAttribute("data-date"), date);
+      assert.equal(await card.getAttribute("data-peaks"), String(peaks));
+      assert.equal(await card.locator(".hike-meta").first().innerText(), location + " · " + difficulty);
+      assert.ok((await card.locator(".hike-tags").innerText()).includes(classification));
+      assert.equal(await card.locator("time").getAttribute("datetime"), date);
+      assert.equal(await card.locator(".btn-link").getAttribute("href"), "https://www.instagram.com/p/" + post + "/");
+    }
     await page.locator('#hiking').scrollIntoViewIfNeeded();
     const before = await page.locator('#hikeGrid').evaluate(el=>el.scrollLeft);
     await page.getByRole('button',{name:"Next hiking posts", exact:true}).click();
@@ -102,9 +223,9 @@ const url = process.argv[2] || pathToFileURL(path.resolve("index.html")).href;
     await page.waitForFunction(()=>document.getElementById("hikeGrid").scrollLeft===0);
     assert.equal(await page.locator('#hikeGrid').evaluate(el=>el.scrollLeft),0);
     assert.equal(instagramRequests.length,0,"Instagram must not load before a journal is opened");
-    await page.getByRole("button",{name:"Preview Kayapa Quadpeak journal",exact:true}).click();
+    await page.getByRole("button",{name:"Preview Mt. Tenglawan journal",exact:true}).click();
     await page.waitForFunction(()=>document.getElementById("mediaStatus").textContent.includes("unavailable"));
-    assert.equal(await page.locator("#mediaSource").getAttribute("href"),"https://www.instagram.com/p/DaP4ZnNky9K/");
+    assert.equal(await page.locator("#mediaSource").getAttribute("href"),"https://www.instagram.com/p/DU5cY1Hk5PX/");
     await page.screenshot({path:path.join(output,"instagram-fallback.png")});
     await page.getByRole("button",{name:"Close preview",exact:true}).click();
     await page.locator('#skills').scrollIntoViewIfNeeded();
